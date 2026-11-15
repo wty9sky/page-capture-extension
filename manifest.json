@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "页面设计参考捕获 (Page Capture)",
+  "version": "1.0.0",
+  "description": "抓取当前页面所有图片（含 CSS 背景图），并将页面转为可离线使用的静态 HTML（资源内联/本地化 + 打包 ZIP），用于页面设计参考。",
+  "minimum_chrome_version": "109",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads",
+    "offscreen"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "页面设计参考捕获",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background/service_worker.js"
+  }
+}
