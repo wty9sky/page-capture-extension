@@ -195,7 +195,9 @@
           var kind = /woff2?|ttf|otf|eot/i.test(ext) ? 'font'
             : /\.(mp4|webm|mov|mp3|wav|ogg|flac)$/i.test(a) ? 'media'
             : 'img';
-          return 'url("' + token(register(a, kind)) + '")';
+          var id = register(a, kind);
+          if (id == null) return m; // 无法注册时保留原样式，避免写入 __PCCAP_null__
+          return 'url("' + token(id) + '")';
         });
         cssTextById.set(r.id, text);
       }
@@ -377,6 +379,12 @@
 
   chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
     if (!msg || msg.target !== 'offscreen') return;
+    // 握手：background 用它确认本文档的监听器已就绪，避免刚创建就投递任务导致
+    // “Could not establish connection. Receiving end does not exist.”
+    if (msg.type === 'ping') {
+      sendResponse({ pong: true });
+      return;
+    }
     (async function () {
       try {
         if (msg.type === 'captureStatic') {
