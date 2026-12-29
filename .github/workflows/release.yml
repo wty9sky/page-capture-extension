@@ -67,11 +67,7 @@ jobs:
             NOTES=$(python3 scripts/release_notes.py "$BASE_VERSION" || true)
           fi
           if [ -z "${NOTES//[[:space:]]/}" ]; then
-            NOTES="### 自动发布
-
-- 版本：\`$VERSION\`
-- 提交：$(git log -1 --pretty=%s)
-- SHA：\`${GITHUB_SHA::7}\`"
+            NOTES=$(printf '### 自动发布\n\n- 版本：`%s`\n- 提交：%s\n- SHA：`%s`' "$VERSION" "$(git log -1 --pretty=%s)" "${GITHUB_SHA::7}")
           fi
           {
             echo "$NOTES"
