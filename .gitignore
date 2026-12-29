@@ -6,8 +6,10 @@ dist/
 .tmp-*/
 *.log
 
-# 渲染品牌素材时的临时 Chrome profile
-branding/out/.chrome-profile/
+# 品牌渲染素材与脚本（仅本地保留，不入库）
+branding/
+scripts/render_branding.py
+scripts/gen_icons.py
 
 # 系统与编辑器文件
 .DS_Store
