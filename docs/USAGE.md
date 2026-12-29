@@ -53,6 +53,12 @@
 
 两个左侧浮窗同一时间只显示一个，点同一个图标可收起；输出方式与处理选项自动记住（`chrome.storage.sync`），下次启动编辑器恢复。
 
+### 工作流程图（SVG）
+
+![工作流程图](assets/flow.svg)
+
+> 流程图源文件为 SVG：[`docs/assets/flow.svg`](assets/flow.svg)。点击扩展图标后由 background 直接注入脚本，所有编辑、图片抓取、静态页导出都在页面内完成，最终经 background → offscreen 打包 ZIP 并下载。
+
 ---
 
 ## 4. 图片抓取（编辑器左侧浮窗）

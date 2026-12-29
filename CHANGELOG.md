@@ -44,7 +44,10 @@
 
 ### 文档
 
-- 重写 `README.md`：功能总览、使用方式、标注导出包与 `annotations.json` 字段说明、生成选项、工作原理与消息流图、消息协议、打包发布、权限与常见问题、调试说明、更新日志摘要。
+- **流程图改用 SVG 实现**：新增 `docs/assets/flow.svg`（启动 → 编辑器 → 左侧浮窗 / 可视化编辑 / 标记 → background → offscreen → 产物），README 与 `docs/USAGE.md` 均内嵌该 SVG 工作流程图。
+- **插件页面（GitHub Pages）**：新增 `docs/index.html`、`docs/style.css` 与 `docs/assets/`（Logo、宣传图、真实界面截图），作为 GitHub Pages 首页，包含功能介绍、SVG 流程图、截图、安装步骤、快捷键、文档与更新日志入口。
+- **每次提交自动发布 Release**：新增 `.github/workflows/release.yml`，push 到 `master` 时自动读取 `manifest.json` 版本构建 ZIP 并创建 GitHub Release；若该版本已发布，自动取下一个可用补丁版本发布（不产生额外提交）。新增 `scripts/release_notes.py` 从 `CHANGELOG.md` 提取当前版本说明作为 Release notes。
+- 重写 `README.md`：功能总览、使用方式、标注导出包与 `annotations.json` 字段说明、生成选项、工作原理与消息流图（SVG）、消息协议、打包发布与自动 Release、权限与常见问题、调试说明、更新日志摘要。
 - 重写 `docs/USAGE.md`：安装、三十秒上手、界面总览、编辑器左侧浮窗（图片抓取 / 静态页生成）、可视化样式面板对照表、框选多选、标记名称与提示词、导出 ZIP 结构、两种模式选型、常见问题、限制与数据处理、更新与卸载、版本与更新日志。
 - 新增 `docs/AI_GUIDE.md`：面向 AI 的设计交付包使用说明（文件分工、`annotations.json` 字段、`changes` 类型、`data-pg-annotation` 对应方法、示例提示词模板）。
 - 更新 `CHANGELOG.md`（本文件）记录 1.1.0 完整变更。

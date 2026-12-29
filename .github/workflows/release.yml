@@ -1,0 +1,96 @@
+name: Auto Release
+
+# 每次推送到 master 都创建一个 GitHub Release：
+# - 若当前 manifest.json 版本 vX.Y.Z 还没有对应 Release，则直接发布 vX.Y.Z；
+# - 若该版本已发布过，则自动取下一个可用补丁版本 vX.Y.(Z+1) 构建并发布（不产生额外 commit，避免与本地分支分叉）。
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Resolve release version
+        id: prep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BASE_VERSION=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+          VERSION="$BASE_VERSION"
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            IFS=. read -r MAJ MIN PAT <<< "$BASE_VERSION"
+            N=$((PAT + 1))
+            while gh release view "v${MAJ}.${MIN}.${N}" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v${MAJ}.${MIN}.${N}" >/dev/null 2>&1; do
+              N=$((N + 1))
+            done
+            VERSION="${MAJ}.${MIN}.${N}"
+            TAG="v$VERSION"
+            echo "Release v$BASE_VERSION already exists, using next patch version $VERSION"
+            python3 scripts/build.py --version "$VERSION" --no-pack
+          fi
+          echo "base_version=$BASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build extension ZIP
+        run: python3 scripts/build.py
+
+      - name: Prepare release notes
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+          BASE_VERSION: ${{ steps.prep.outputs.base_version }}
+        run: |
+          set -euo pipefail
+          NOTES=$(python3 scripts/release_notes.py "$VERSION" || true)
+          if [ -z "${NOTES//[[:space:]]/}" ] && [ "$VERSION" != "$BASE_VERSION" ]; then
+            NOTES=$(python3 scripts/release_notes.py "$BASE_VERSION" || true)
+          fi
+          if [ -z "${NOTES//[[:space:]]/}" ]; then
+            NOTES="### 自动发布
+
+- 版本：\`$VERSION\`
+- 提交：$(git log -1 --pretty=%s)
+- SHA：\`${GITHUB_SHA::7}\`"
+          fi
+          {
+            echo "$NOTES"
+            echo
+            echo "---"
+            echo
+            echo "**本次发布提交**：\`${GITHUB_SHA::7}\` $(git log -1 --pretty=%s)"
+            echo
+            echo "**安装方式**：下载下方 \`page-capture-extension-${VERSION}.zip\`，解压后在 \`chrome://extensions\` 开启开发者模式并「加载已解压的扩展程序」。"
+          } > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.prep.outputs.tag }}"
+          gh release create "$TAG" dist/*.zip \
+            --title "拾页 PageGlean ${TAG}" \
+            --notes-file RELEASE_NOTES.md \
+            --target "$(git rev-parse HEAD)"

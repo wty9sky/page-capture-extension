@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拾页 PageGlean · 网页可视化编辑、标记与静态页导出 Chrome 扩展</title>
+  <meta name="description" content="拾页 PageGlean：点击扩展图标直接进入页面内可视化编辑器（类 VisBug），改样式、改文字、拖拽移动、框选多选、添加名称+AI 提示词标记；左侧浮窗抓取图片、生成静态 HTML 与 AI 设计交付包。">
+  <link rel="icon" href="assets/logo-512.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="assets/logo-512.png" alt="拾页 PageGlean">
+      <span>拾页 PageGlean</span>
+    </a>
+    <nav class="nav">
+      <a href="#features">功能</a>
+      <a href="#workflow">流程</a>
+      <a href="#gallery">截图</a>
+      <a href="#start">安装</a>
+      <a href="#docs">文档</a>
+      <a class="nav-cta" href="https://github.com/wty9sky/page-capture-extension" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge">Chrome 扩展 · Manifest V3 · 本地处理</span>
+        <h1>拾页 PageGlean<small>把网页的图片和样式收进一个文件夹</small></h1>
+        <p class="lead">点击扩展图标直接进入页面内可视化编辑器（类 VisBug）：用傻瓜式控件改样式、改文字、拖拽移动、框选多选；给元素打上「标记名称 + 给 AI 的提示词」；左侧浮窗按文件格式抓取图片、一键生成带标注的静态 HTML 设计交付包。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">立即安装</a>
+          <a class="btn" href="https://github.com/wty9sky/page-capture-extension/releases/latest" target="_blank" rel="noopener">下载最新 Release</a>
+          <a class="btn" href="https://github.com/wty9sky/page-capture-extension" target="_blank" rel="noopener">查看源码</a>
+        </div>
+        <div class="hero-meta">
+          <span>无需账号</span>
+          <span>不经过服务器</span>
+          <span>Chrome 109+</span>
+          <span>无弹窗直接启动</span>
+        </div>
+      </div>
+      <div class="hero-shot">
+        <img src="assets/promo-marquee.png" alt="拾页 PageGlean 宣传图">
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Features</div>
+        <h2>一个工具条，完成编辑、标记、抓图与导出</h2>
+        <p>原有弹窗里的图片抓取与静态页生成全部合并到页面内左侧工具条 / 左侧浮窗，点击图标即可启动。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico">◫</div>
+          <h3>可视化编辑，不用懂 CSS</h3>
+          <p>点选元素后在右侧面板直接操作，本质是修改内联 CSS：</p>
+          <ul>
+            <li>色板 / 取色器改文字色、背景色</li>
+            <li>字号、字重、行高、字间距、圆角步进</li>
+            <li>对齐、斜体、下划线、全大写开关</li>
+            <li>边框、宽高、透明度滑杆、自定义 CSS</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ico">✎</div>
+          <h3>改文字 · 拖拽移动 · 删除</h3>
+          <p>不写代码也能调整页面：</p>
+          <ul>
+            <li><code>T</code> 或双击文字直接编辑</li>
+            <li><code>M</code> 拖拽移动，只改 transform，不影响原布局</li>
+            <li><code>Delete</code> 删除元素，可逐条撤销或一键重置</li>
+            <li>同一属性改回原值自动清理无效修改</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ico">⚑</div>
+          <h3>自带标记：名称 + AI 提示词</h3>
+          <p>在元素上留下给 AI 看的说明：</p>
+          <ul>
+            <li><code>A</code> 点击元素填写标记名称与提示词</li>
+            <li>页面显示名称气泡，右侧列表可定位</li>
+            <li>导出 <code>annotations.json</code> + <code>ANNOTATIONS.md</code></li>
+            <li>元素写入 <code>data-pg-annotation</code> 一一对应</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ico">▣</div>
+          <h3>框选多选，批量操作</h3>
+          <p><code>B</code> 框选或 <code>Shift+拖拽</code> 框住多个模块：</p>
+          <ul>
+            <li>批量改样式、一起拖动、批量删除</li>
+            <li>一次给所选每个元素各打一个标记</li>
+            <li><code>Shift+点击</code> 加选 / 取消单个元素</li>
+            <li>优先选中完整框住的外层卡片模块</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ico">🖼</div>
+          <h3>图片抓取浮窗（按格式分页签）</h3>
+          <p>点击工具条图片图标在左侧展开：</p>
+          <ul>
+            <li>按 PNG / JPG / WEBP / SVG / GIF 等格式分页签</li>
+            <li>含 <code>img</code>、srcset、懒加载、CSS 背景 / 伪元素</li>
+            <li>勾选下载 ZIP（<code>&lt;标题&gt;-images.zip</code>）</li>
+            <li>一键复制已选 URL 列表</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ico">⇩</div>
+          <h3>静态页 / 生成 HTML 浮窗</h3>
+          <p>点击工具条下载图标在左侧展开：</p>
+          <ul>
+            <li>单文件内联 data URI 或本地化 assets 目录</li>
+            <li>可移除 script / iframe、内联外部 JS</li>
+            <li>产出 <code>index.html</code> + 标注文件 ZIP</li>
+            <li>选项自动记忆，切回其它工具浮窗自动收起</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="workflow">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Workflow</div>
+        <h2>工作流程图</h2>
+        <p>点击扩展图标 → 注入脚本并打开页面内编辑器 → 左侧工具条 / 浮窗操作 → background → offscreen 打包 ZIP → 浏览器离线预览或交给 AI 参考。</p>
+      </div>
+      <div class="flow-card">
+        <img src="assets/flow.svg" alt="拾页 PageGlean 工作流程图">
+      </div>
+      <p class="flow-note">图中浮层（工具条 / 浮窗 / 标记气泡）带 <code>data-pg-ui</code>，导出静态页时会自动剔除，不污染产物。</p>
+    </div>
+  </section>
+
+  <section class="block" id="start">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Quick start</div>
+        <h2>四步开始使用</h2>
+        <p>无需构建工具，下载源码或 Release 压缩包即可加载。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>下载 / 克隆仓库</h3>
+          <p>从 GitHub 下载 ZIP，或在 Release 中下载 <code>page-capture-extension-v*.zip</code> 并解压。</p>
+        </div>
+        <div class="step">
+          <h3>打开扩展管理页</h3>
+          <p>Chrome 地址栏输入 <code>chrome://extensions</code>，右上角开启「开发者模式」。</p>
+        </div>
+        <div class="step">
+          <h3>加载已解压的扩展</h3>
+          <p>点「加载已解压的扩展程序」，选择包含 <code>manifest.json</code> 的项目根目录。</p>
+        </div>
+        <div class="step">
+          <h3>点击图标直接编辑</h3>
+          <p>在普通网页点击工具栏的蓝色相框图标，左侧出现工具条即可开始编辑、抓图与导出。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="shortcuts">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Shortcuts</div>
+        <h2>快捷键速查</h2>
+      </div>
+      <div class="shortcut-grid">
+        <div class="shortcut"><kbd>V</kbd> 选择 / 编辑元素</div>
+        <div class="shortcut"><kbd>B</kbd> 框选多个元素</div>
+        <div class="shortcut"><kbd>T</kbd> 或双击 编辑文字</div>
+        <div class="shortcut"><kbd>A</kbd> 添加标记（名称 + 提示词）</div>
+        <div class="shortcut"><kbd>M</kbd> 拖拽移动（不改布局）</div>
+        <div class="shortcut"><kbd>Delete</kbd> 删除所选元素</div>
+        <div class="shortcut"><kbd>Z</kbd> 撤销上一步</div>
+        <div class="shortcut"><kbd>Esc</kbd> 取消选择 / 退出工具</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="gallery">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Screenshots</div>
+        <h2>界面与产物</h2>
+      </div>
+      <div class="gallery">
+        <figure>
+          <img src="assets/screenshot-editor.png" alt="页面内可视化编辑器">
+          <figcaption>页面内编辑器：左侧竖向图标工具条、标注气泡「推荐卡片」与右侧可视化样式面板</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/screenshot-images.png" alt="图片抓取浮窗">
+          <figcaption>图片抓取浮窗：左侧展开，按 PNG / SVG 等文件格式分页签，勾选卡片后可下载 ZIP 或复制 URL</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/screenshot-html.png" alt="静态页 / 生成 HTML 浮窗">
+          <figcaption>静态页 / 生成 HTML 浮窗：选择输出方式与处理选项，一键生成 HTML + 标注交付包</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="docs">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Docs</div>
+        <h2>文档与更新日志</h2>
+        <p>完整说明见仓库文档；每次推送到 master 都会自动创建 GitHub Release。</p>
+      </div>
+      <div class="docs-grid">
+        <a class="doc-link" href="https://github.com/wty9sky/page-capture-extension/blob/master/docs/USAGE.md" target="_blank" rel="noopener">
+          <strong>使用文档 USAGE.md</strong>
+          <span>安装、工具条与左侧浮窗、可视化控件对照、框选多选、标记写法、常见问题</span>
+        </a>
+        <a class="doc-link" href="https://github.com/wty9sky/page-capture-extension/blob/master/docs/AI_GUIDE.md" target="_blank" rel="noopener">
+          <strong>给 AI 的交付包指南 AI_GUIDE.md</strong>
+          <span>annotations.json 字段、changes 类型、data-pg-annotation 对应方法、提示词模板</span>
+        </a>
+        <a class="doc-link" href="https://github.com/wty9sky/page-capture-extension/blob/master/CHANGELOG.md" target="_blank" rel="noopener">
+          <strong>更新日志 CHANGELOG.md</strong>
+          <span>完整版本变更记录与发布说明</span>
+        </a>
+      </div>
+
+      <div class="changelog-card" style="margin-top:18px">
+        <h3>最新版本 <span class="tag">v1.1.0</span></h3>
+        <ul>
+          <li>新增页面内可视化编辑器（类 VisBug）：左侧竖向图标工具条 + 右侧傻瓜式样式面板，改文字、拖拽移动、删除、撤销 / 重置。</li>
+          <li>新增自带标记：标记名称 + 给 AI 的提示词，页面名称气泡，导出 annotations.json / ANNOTATIONS.md，元素写入 data-pg-annotation。</li>
+          <li>新增框选多选（B / Shift+拖拽 / Shift+点击），批量改样式、一起拖动、批量删除、一次打多标记。</li>
+          <li>图片抓取与静态页 / 生成 HTML 合并到左侧工具条浮窗：图片按 PNG / JPG / WEBP / SVG 等格式页签分类；静态页浮窗设置输出方式与处理选项并生成 ZIP。</li>
+          <li>去掉 popup：点击扩展图标直接启动编辑器；两个左侧浮窗随切换其它功能自动关闭。</li>
+        </ul>
+        <a class="changelog-more" href="https://github.com/wty9sky/page-capture-extension/releases" target="_blank" rel="noopener">查看全部 Release →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 拾页 PageGlean · 本地处理，不上传页面数据</span>
+    <span>
+      <a href="https://github.com/wty9sky/page-capture-extension" target="_blank" rel="noopener">GitHub</a>
+      ·
+      <a href="https://github.com/wty9sky/page-capture-extension/releases" target="_blank" rel="noopener">Releases</a>
+      ·
+      <a href="https://github.com/wty9sky/page-capture-extension/blob/master/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

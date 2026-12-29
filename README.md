@@ -2,6 +2,8 @@
 
 ![拾页 PageGlean](branding/out/promo-marquee-1400x560.png)
 
+官网 / 插件页面（GitHub Pages）：**https://wty9sky.github.io/page-capture-extension/**　·　发布包下载：**[Releases](https://github.com/wty9sky/page-capture-extension/releases)**
+
 一个 Chrome 扩展（Manifest V3），把网页上的图片与样式**收进一个文件夹**，用于设计参考与离线存档：
 
 1. **抓取页面所有图片** —— 包括 `<img>`、`srcset`、懒加载属性、`<video poster>`、SVG、favicon、`og:image`，以及 **CSS 里的背景图/遮罩图/边框图**（`background-image`、`mask-image`、`border-image-source`、`list-style-image`，含 `::before/::after` 伪元素）。
@@ -18,7 +20,13 @@ page-capture-extension/
 ├── manifest.json
 ├── README.md
 ├── CHANGELOG.md                # 更新日志（版本变更记录）
-├── docs/
+├── .github/
+│   └── workflows/
+│       └── release.yml         # push 到 master 自动创建 GitHub Release（构建 ZIP 并上传）
+├── docs/                       # GitHub Pages 站点 + 文档
+│   ├── index.html              # 插件页面（GitHub Pages 首页）
+│   ├── style.css               # 插件页面样式
+│   ├── assets/                 # 页面图片与 SVG 流程图（flow.svg）
 │   ├── USAGE.md                # 使用文档（面向使用者）
 │   └── AI_GUIDE.md             # 给 AI 的设计交付包使用说明（annotations.json / 提示词模板）
 ├── .gitignore
@@ -37,6 +45,7 @@ page-capture-extension/
 │   └── out/                    # 渲染产物（png）
 ├── scripts/
 │   ├── build.py                # 打包与版本管理（纯标准库）
+│   ├── release_notes.py        # 从 CHANGELOG.md 提取版本说明用于 Release notes
 │   ├── render_branding.py      # 无头 Chrome 渲染品牌素材 + 派生图标
 │   └── gen_icons.py            # 旧版图标生成脚本（纯标准库位图）
 ├── dist/                       # 打包产物（已忽略）
@@ -117,16 +126,9 @@ page-capture-extension/
 
 ## 工作原理
 
-```
-点击扩展图标 ──① action.onClicked（service worker）──▶ 注入 collector.js + editor.js 并打开编辑器
-                                       │ 工具条「图片」→ collectImages() → { images: [...] }
-                                       │ 工具条「静态页」→ snapshot() → { html, resources, title, url, ... }
-                                       │
-                                       ├─② runtime.sendMessage──▶ background service worker（转发）
-                                       │                            ensureOffscreen() + ping 握手
-                                       └─③ runtime.sendMessage──▶ offscreen 文档（DOM / Blob / fetch / ZIP）
-                                                                     产物 ──④ chrome.downloads──▶ 下载 ZIP
-```
+![工作流程图](docs/assets/flow.svg)
+
+（以上流程图使用纯 SVG 绘制，源文件 [`docs/assets/flow.svg`](docs/assets/flow.svg)。）
 
 1. `src/background/service_worker.js` 监听 `chrome.action.onClicked`，用 `chrome.scripting.executeScript` 注入 `src/content/collector.js` 与 `src/content/editor.js`（无 `content_scripts` 静态声明，仅在点击图标时注入），然后调用 `window.__PageEditor.open()`；扩展没有 popup 页面。
 2. 编辑器内的图片抓取直接调用 `window.__PageCapture.collectImages()`；静态页导出调用 `snapshot()` 克隆 `document.documentElement`，把每个外部资源引用替换成占位 token `__PCCAP_<id>__`，同时返回资源清单 `resources: [{ id, url, kind, ext, mime }]`，`kind ∈ {img, css, js, font, media}`。
@@ -172,6 +174,11 @@ python3 scripts/build.py --crx
 > 版本变更请在 `CHANGELOG.md` 同步记录。
 
 **版本号规则**：只有**功能变更**（采集逻辑、静态化、交互、修复行为问题）才升版本号；改名、图标、宣传素材、文档、构建脚本等调整不单独升版本，直接随当前版本发布。
+
+### 自动发布（Release）与插件页面（GitHub Pages）
+
+- **每次 push 到 `master` 自动发布 Release**：由 `.github/workflows/release.yml` 完成 —— 读取 `manifest.json` 版本 `vX.Y.Z`；若该版本还没有 Release，则构建扩展 ZIP 并创建 `vX.Y.Z` Release；若已发布过，则自动取下一个可用补丁版本 `vX.Y.(Z+1)` 构建并发布（不产生额外提交，避免与本地分支分叉）。Release 说明优先取 `CHANGELOG.md` 对应版本小节（`scripts/release_notes.py`），并附带构建产物 `dist/page-capture-extension-v*.zip`。
+- **插件页面**：`docs/` 目录即 GitHub Pages 站点（Settings → Pages → Branch `master` / `/docs`），访问 https://wty9sky.github.io/page-capture-extension/ 。页面包含功能介绍、SVG 工作流程图（`docs/assets/flow.svg`）、真实界面截图、安装步骤、快捷键、文档与更新日志入口；每次 push 后自动更新。
 
 ## 品牌素材（商店上架用）
 
