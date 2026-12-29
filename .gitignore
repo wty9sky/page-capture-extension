@@ -1,8 +1,22 @@
+# 依赖与打包产物
+node_modules/
 dist/
-*.pem
-__pycache__/
-*.pyc
-.DS_Store
+
+# 临时脚本 / 冒烟测试 / 日志
+.tmp-*/
+*.log
 
 # 渲染品牌素材时的临时 Chrome profile
 branding/out/.chrome-profile/
+
+# 系统与编辑器文件
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+
+# 密钥与 Python 缓存
+*.pem
+__pycache__/
+*.pyc
