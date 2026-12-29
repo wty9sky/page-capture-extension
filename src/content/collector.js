@@ -348,6 +348,9 @@
     };
 
     var clone = document.documentElement.cloneNode(true);
+    // 移除页面编辑器 UI（宿主带 data-pg-ui），避免编辑器浮层进入导出页面
+    var pgUiNodes = clone.querySelectorAll('[data-pg-ui]');
+    for (var u = 0; u < pgUiNodes.length; u++) pgUiNodes[u].remove();
     tokenizeNode(clone, state);
 
     var doctype = document.doctype

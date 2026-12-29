@@ -1,6 +1,8 @@
 /*
- * Service Worker：作为 popup 与 offscreen 文档之间的中转。
- * 负责确保 offscreen 文档存在并就绪，并将任务转发给它。
+ * Service Worker：
+ * 1. 点击扩展图标时直接把编辑器注入当前页面并打开（不使用 popup 弹窗）。
+ * 2. 作为 editor 与 offscreen 文档之间的中转：
+ *    负责确保 offscreen 文档存在并就绪，并将下载 / 打包任务转发给它。
  *
  * 注意：chrome.offscreen.createDocument() 返回时，文档内的脚本（监听器）不一定已经执行完，
  * 此时立刻 sendMessage 会得到 “Could not establish connection. Receiving end does not exist.”。
@@ -9,6 +11,49 @@
 const OFFSCREEN_DOC = 'src/offscreen/offscreen.html';
 
 let creating = null;
+
+// ==================== 点击图标直接启动编辑器 ====================
+
+chrome.action.onClicked.addListener(function (tab) {
+  if (!tab || !tab.id) return;
+  (async function () {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['src/content/collector.js', 'src/content/editor.js']
+      });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: function () {
+          if (window.__PageEditor) window.__PageEditor.open();
+        }
+      });
+      setBadge(tab.id, '', '拾页 PageGlean');
+    } catch (e) {
+      console.warn('[拾页 PageGlean] 启动编辑器失败：', e);
+      setBadge(tab.id, '!', '当前页面无法启动编辑器（请在普通 http/https 页面点击）', '#F53F3F');
+      setTimeout(function () {
+        setBadge(tab.id, '', '拾页 PageGlean');
+      }, 3000);
+    }
+  })();
+});
+
+function setBadge(tabId, text, title, color) {
+  try {
+    if (color) {
+      chrome.action.setBadgeBackgroundColor({ tabId: tabId, color: color }, function () {
+        void chrome.runtime.lastError;
+      });
+    }
+    chrome.action.setBadgeText({ tabId: tabId, text: text }, function () {
+      void chrome.runtime.lastError;
+    });
+    chrome.action.setTitle({ tabId: tabId, title: title }, function () {
+      void chrome.runtime.lastError;
+    });
+  } catch (e) { /* ignore */ }
+}
 
 function sleep(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });

@@ -321,16 +321,28 @@
     // F. 插入来源注释
     var banner = '<!--\n  页面设计参考静态页\n  来源: ' + (tabUrl || '') +
       '\n  标题: ' + (tabTitle || '') +
-      '\n  捕获时间: ' + new Date().toISOString() +
-      '\n-->\n';
+      '\n  捕获时间: ' + new Date().toISOString();
+    if (payload.exportKind === 'design') {
+      banner += '\n  说明: 本页包含人工标注与修改，详见同目录 ANNOTATIONS.md / annotations.json';
+    }
+    banner += '\n-->\n';
     html = html.replace(/(<html[^>]*>)/i, '$1\n' + banner);
 
     // G. 组装并下载
     sendToPopup({ type: 'progress', phase: 'zip', message: '打包 ZIP…' });
     var files = [{ name: 'index.html', data: new TextEncoder().encode(html) }];
     if (assetFiles.length) files = files.concat(assetFiles);
+    if (Array.isArray(payload.extraFiles)) {
+      payload.extraFiles.forEach(function (f) {
+        if (!f || !f.name) return;
+        var name = String(f.name).replace(/^\/+/, '').replace(/\.\.+/g, '');
+        if (!name) return;
+        files.push({ name: name, data: new TextEncoder().encode(String(f.content == null ? '' : f.content)) });
+      });
+    }
     var zipBlob = await PageCaptureZip.buildZip(files);
-    var zipName = sanitizeFileName(tabTitle || 'page') + '.zip';
+    var zipName = sanitizeFileName(tabTitle || 'page') +
+      (payload.zipSuffix ? sanitizeFileName(payload.zipSuffix) : '') + '.zip';
     await downloadBlob(zipBlob, zipName);
 
     return { ok: true, size: zipBlob.size, fileCount: files.length, htmlSize: html.length };

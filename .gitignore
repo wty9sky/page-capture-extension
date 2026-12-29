@@ -3,3 +3,6 @@ dist/
 __pycache__/
 *.pyc
 .DS_Store
+
+# 渲染品牌素材时的临时 Chrome profile
+branding/out/.chrome-profile/
