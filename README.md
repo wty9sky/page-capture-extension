@@ -4,6 +4,8 @@
 
 相关文档：
 
+- 插件页面（GitHub Pages）：[wty9sky.github.io/page-capture-extension](https://wty9sky.github.io/page-capture-extension/)
+- 发布包下载：[Releases](https://github.com/wty9sky/page-capture-extension/releases)
 - 使用手册：[docs/USAGE.md](docs/USAGE.md)
 - 给 AI 的交付包指南：[docs/AI_GUIDE.md](docs/AI_GUIDE.md)
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
