@@ -142,6 +142,8 @@ page-capture-extension/
 3. 点击「加载已解压的扩展程序」，选择本目录 `page-capture-extension`。
 4. 修改代码后在扩展卡片上点击「重新加载」，Service Worker 与注入脚本才会运行新代码。
 
+也可以打开插件页面，点击「直接下载最新版 ZIP」（固定链接 `https://github.com/wty9sky/page-capture-extension/releases/latest/download/page-capture-extension.zip`，始终指向最新 Release）下载并解压后加载。
+
 > 需要 Chrome 109+（使用 `chrome.offscreen` 与 `CompressionStream('deflate-raw')`）。
 
 ### 打包与版本管理

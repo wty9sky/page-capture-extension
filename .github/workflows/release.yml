@@ -77,16 +77,22 @@ jobs:
             echo "**本次发布提交**：\`${GITHUB_SHA::7}\` $(git log -1 --pretty=%s)"
             echo
             echo "**安装方式**：下载下方 \`page-capture-extension-${VERSION}.zip\`，解压后在 \`chrome://extensions\` 开启开发者模式并「加载已解压的扩展程序」。"
+            echo
+            echo "**在线安装页 / 直接下载**：<https://wty9sky.github.io/page-capture-extension/> 或固定链接 <https://github.com/wty9sky/page-capture-extension/releases/latest/download/page-capture-extension.zip>（始终指向最新版本）。"
           } > RELEASE_NOTES.md
           cat RELEASE_NOTES.md
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.prep.outputs.version }}
         run: |
           set -euo pipefail
           TAG="${{ steps.prep.outputs.tag }}"
-          gh release create "$TAG" dist/*.zip \
+          VERSIONED="dist/page-capture-extension-v${VERSION}.zip"
+          STABLE="dist/page-capture-extension.zip"
+          cp "$VERSIONED" "$STABLE"
+          gh release create "$TAG" "$VERSIONED" "$STABLE" \
             --title "拾页 PageGlean ${TAG}" \
             --notes-file RELEASE_NOTES.md \
             --target "$(git rev-parse HEAD)"

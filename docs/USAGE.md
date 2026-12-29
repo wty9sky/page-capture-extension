@@ -9,16 +9,21 @@
 
 ## 1. 安装
 
-### 方式一：加载已解压的扩展（当前发布方式）
+### 方式一：从页面直接下载最新版 ZIP（推荐）
+
+1. 打开项目页面 **https://wty9sky.github.io/page-capture-extension/**，点击「直接下载最新版 ZIP」即可直接下载最新 Release 压缩包 `page-capture-extension.zip`（固定链接：`https://github.com/wty9sky/page-capture-extension/releases/latest/download/page-capture-extension.zip`）。
+2. 解压到任意文件夹，在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展程序」选择解压后的目录。
+
+### 方式二：加载已解压的扩展（当前发布方式）
 
 1. 打开 Chrome，地址栏输入 `chrome://extensions`。
 2. 右上角打开「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择项目根目录 `page-capture-extension`（或解压后的 ZIP 目录）。
 4. 工具栏出现蓝色相框图标，建议点图钉固定；在普通网页点击图标即可**直接启动页面编辑器**（没有弹窗）。
 
-### 方式二：安装 ZIP
+### 方式三：从 Releases 安装 ZIP
 
-`chrome://extensions` → 打开「开发者模式」→ 把 `dist/page-capture-extension-v*.zip` 拖入页面。
+`chrome://extensions` → 打开「开发者模式」→ 在 [Releases](https://github.com/wty9sky/page-capture-extension/releases) 下载 `page-capture-extension-v*.zip` 并把 ZIP 拖入页面（或解压后按方式二加载）。
 
 > 需要 Chrome 109 及以上（用到 `chrome.offscreen` 与 `CompressionStream`）。
 > 更新扩展后如果在开发模式下改了代码，需在 `chrome://extensions` 点「重新加载」，否则仍是旧逻辑。
