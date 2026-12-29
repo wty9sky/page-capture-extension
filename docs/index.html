@@ -200,15 +200,15 @@
       <div class="gallery">
         <figure>
           <img src="assets/screenshot-editor.png" alt="页面内可视化编辑器">
-          <figcaption>页面内编辑器：左侧竖向图标工具条、标注气泡「推荐卡片」与右侧可视化样式面板</figcaption>
+          <figcaption>页面内编辑器：左侧竖向图标工具条、标注气泡「推荐卡片」与右侧可视化样式面板（选中元素时才显示）</figcaption>
         </figure>
         <figure>
           <img src="assets/screenshot-images.png" alt="图片抓取浮窗">
-          <figcaption>图片抓取浮窗：左侧展开，按 PNG / SVG 等文件格式分页签，勾选卡片后可下载 ZIP 或复制 URL</figcaption>
+          <figcaption>统一工作台浮窗 · 图片抓取页签：按 SVG / PNG 等图片格式分页签，勾选后可下载 ZIP 或复制 URL（不收集 JS 等非图片资源）</figcaption>
         </figure>
         <figure>
           <img src="assets/screenshot-html.png" alt="静态页 / 生成 HTML 浮窗">
-          <figcaption>静态页 / 生成 HTML 浮窗：选择输出方式与处理选项，一键生成 HTML + 标注交付包</figcaption>
+          <figcaption>统一工作台浮窗 · 静态页生成页签：单选卡片选择输出方式、滑动开关、页面资源统计与导出进度条</figcaption>
         </figure>
       </div>
     </div>
@@ -237,13 +237,13 @@
       </div>
 
       <div class="changelog-card" style="margin-top:18px">
-        <h3>最新版本 <span class="tag">v1.1.0</span></h3>
+        <h3>最新版本 <span class="tag">v1.1.1</span></h3>
         <ul>
-          <li>新增页面内可视化编辑器（类 VisBug）：左侧竖向图标工具条 + 右侧傻瓜式样式面板，改文字、拖拽移动、删除、撤销 / 重置。</li>
+          <li>新增页面内可视化编辑器（类 VisBug）：左侧竖向图标工具条 + 右侧傻瓜式样式面板，改文字、拖拽移动、删除、撤销 / 重置；右侧操作板只在选中元素时显示。</li>
           <li>新增自带标记：标记名称 + 给 AI 的提示词，页面名称气泡，导出 annotations.json / ANNOTATIONS.md，元素写入 data-pg-annotation。</li>
           <li>新增框选多选（B / Shift+拖拽 / Shift+点击），批量改样式、一起拖动、批量删除、一次打多标记。</li>
-          <li>图片抓取与静态页 / 生成 HTML 合并到左侧工具条浮窗：图片按 PNG / JPG / WEBP / SVG 等格式页签分类；静态页浮窗设置输出方式与处理选项并生成 ZIP。</li>
-          <li>去掉 popup：点击扩展图标直接启动编辑器；两个左侧浮窗随切换其它功能自动关闭。</li>
+          <li>左侧统一工作台浮窗按品牌设计稿重做（圆角卡片 + 图片抓取 / 静态页生成胶囊页签 + 开关 / 统计 / 进度条）；图片抓取只收录图片，不再抓取 JS 等非图片资源。</li>
+          <li>去掉 popup：点击扩展图标直接启动编辑器；浮窗随切换其它功能自动关闭。</li>
         </ul>
         <a class="changelog-more" href="https://github.com/wty9sky/page-capture-extension/releases" target="_blank" rel="noopener">查看全部 Release →</a>
       </div>

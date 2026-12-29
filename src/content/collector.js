@@ -14,7 +14,10 @@
   var URL_RE = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
 
   function absUrl(url, base) {
-    try { return new URL(url, base || document.baseURI).href; } catch (e) { return null; }
+    if (url == null) return null;
+    var s = String(url).trim();
+    if (!s) return null;
+    try { return new URL(s, base || document.baseURI).href; } catch (e) { return null; }
   }
   function isHttp(u) { return /^https?:/i.test(u); }
 
@@ -40,6 +43,29 @@
     mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac'
   };
   function mimeByExt(ext) { return MIME_BY_EXT[ext] || ''; }
+
+  // 非图片类资源扩展名：图片抓取一律排除（脚本/样式/字体/音视频/文档等）
+  var NON_IMAGE_EXT = {
+    js: 1, mjs: 1, cjs: 1, jsx: 1, ts: 1, tsx: 1, css: 1, json: 1, map: 1,
+    html: 1, htm: 1, xml: 1, txt: 1, md: 1,
+    woff: 1, woff2: 1, ttf: 1, otf: 1, eot: 1,
+    mp4: 1, webm: 1, mov: 1, m4v: 1, mp3: 1, wav: 1, ogg: 1, flac: 1, aac: 1
+  };
+  function isNonImageExt(ext) { return !!NON_IMAGE_EXT[ext]; }
+
+  // 按扩展名判定资源类型；无法判断时使用 fallback
+  function classifyKind(url, fallback) {
+    var ext = guessExt(url);
+    if (!ext) return fallback || 'img';
+    if (isNonImageExt(ext)) {
+      if (/^(js|mjs|cjs|jsx|ts|tsx)$/.test(ext)) return 'js';
+      if (ext === 'css') return 'css';
+      if (/^(woff2?|ttf|otf|eot)$/.test(ext)) return 'font';
+      if (/^(mp4|webm|mov|m4v|mp3|wav|ogg|flac|aac)$/.test(ext)) return 'media';
+      return 'other';
+    }
+    return 'img';
+  }
 
   function kindPriority(k) {
     return { css: 0, js: 1, media: 2, img: 3, font: 4 }[k] != null
@@ -68,7 +94,7 @@
         if (r.style) {
           var set = new Set();
           collectCssUrls(r.style.cssText, base, set);
-          set.forEach(onUrl);
+          set.forEach(function (u) { onUrl(u, r); });
         }
         if (r.cssRules) collectRules(r.cssRules, base, onUrl);
       } catch (e) { /* ignore */ }
@@ -80,6 +106,7 @@
     var urls = new Map(); // absoluteUrl -> { kinds:Set, sources:Set }
 
     function add(url, kind, source) {
+      if (url == null) return;
       var a = absUrl(url);
       if (!a || !isHttp(a)) return;
       if (!urls.has(a)) urls.set(a, { kinds: new Set(), sources: new Set() });
@@ -125,12 +152,20 @@
       add(el.getAttribute('data'), 'media', 'OBJECT');
     });
     document.querySelectorAll('link').forEach(function (el) {
-      var rel = (el.getAttribute('rel') || '').toLowerCase();
+      var rel = (el.getAttribute('rel') || '').toLowerCase().trim().split(/\s+/);
       var href = el.getAttribute('href');
       if (!href) return;
       if (rel.indexOf('stylesheet') >= 0) add(href, 'css', 'CSS 文件');
-      else if (rel.indexOf('icon') >= 0 || rel.indexOf('apple-touch') >= 0) add(href, 'img', 'ICON');
-      else if (rel.indexOf('preload') >= 0) add(href, 'img', 'PRELOAD');
+      else if (rel.indexOf('icon') >= 0 || rel.indexOf('apple-touch-icon') >= 0) add(href, 'img', 'ICON');
+      else if (rel.indexOf('preload') >= 0) {
+        // 仅 as=image（或未声明 as 且扩展名确为图片）才按图片收集；脚本/样式/字体等预加载不计入图片抓取
+        var as = (el.getAttribute('as') || '').toLowerCase();
+        if (!as || as === 'image') {
+          if (classifyKind(href, 'img') === 'img') add(href, 'img', 'PRELOAD');
+        } else if (as === 'script') add(href, 'js', 'PRELOAD');
+        else if (as === 'style') add(href, 'css', 'PRELOAD');
+        else if (as === 'font') add(href, 'font', 'PRELOAD');
+      }
     });
     document.querySelectorAll('script').forEach(function (el) {
       add(el.getAttribute('src'), 'js', 'SCRIPT');
@@ -160,7 +195,7 @@
       for (var p = 0; p < props.length; p++) {
         var s = new Set();
         collectCssUrls(cs[props[p]], document.baseURI, s);
-        s.forEach(function (u) { add(u, 'img', 'CSS 背景/遮罩'); });
+        s.forEach(function (u) { add(u, classifyKind(u, 'img'), 'CSS 背景/遮罩'); });
       }
       ['::before', '::after'].forEach(function (pe) {
         var c;
@@ -168,7 +203,7 @@
         for (var q = 0; q < props.length; q++) {
           var t = new Set();
           collectCssUrls(c[props[q]], document.baseURI, t);
-          t.forEach(function (u) { add(u, 'img', '伪元素背景'); });
+          t.forEach(function (u) { add(u, classifyKind(u, 'img'), '伪元素背景'); });
         }
       });
     }
@@ -179,8 +214,9 @@
       var sheet = sheets[j];
       try {
         if (sheet.cssRules) {
-          collectRules(sheet.cssRules, sheet.href || document.baseURI, function (u) {
-            add(u, 'img', 'CSS url()');
+          collectRules(sheet.cssRules, sheet.href || document.baseURI, function (u, rule) {
+            var isFontRule = !!(rule && /font-face/i.test((rule.constructor && rule.constructor.name) || ''));
+            add(u, isFontRule ? 'font' : classifyKind(u, 'img'), 'CSS url()');
           });
         }
       } catch (e) {
@@ -211,8 +247,9 @@
 
     urls.forEach(function (info, url) {
       if (!info.kinds.has('img')) return; // 仅图片类
-      var meta = imgMeta.get(url) || {};
       var ext = guessExt(url);
+      if (isNonImageExt(ext)) return; // 脚本/样式/字体/音视频等一律排除
+      var meta = imgMeta.get(url) || {};
       images.push({
         url: url,
         ext: ext,

@@ -105,7 +105,8 @@
     '/* 右侧面板 */',
     '.pg-panel { position: fixed; top: 16px; right: 16px; width: 306px; max-height: calc(100vh - 32px);',
     '  background: #fff; border: 1px solid #E5E6EB; border-radius: 12px; box-shadow: 0 8px 28px rgba(29,33,41,.18);',
-    '  pointer-events: auto; display: flex; flex-direction: column; overflow: hidden; z-index: 9; }',
+    '  pointer-events: auto; display: none; flex-direction: column; overflow: hidden; z-index: 9; }',
+    '.pg-panel.show { display: flex; }',
     '.pg-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;',
     '  padding: 10px 12px; border-bottom: 1px solid #F2F3F5; flex: none; }',
     '.pg-panel-title { font-size: 12px; font-weight: 600; color: #165DFF; white-space: nowrap; }',
@@ -186,63 +187,104 @@
     '.pg-ann-del { flex: none; border: none; background: none; color: #86909C; cursor: pointer; font-size: 15px;',
     '  padding: 0 2px; height: 20px; line-height: 18px; }',
     '.pg-ann-del:hover { color: #F53F3F; }',
-    '/* 图片抓取面板 */',
-    '.pg-img-panel { position: fixed; left: 86px; top: 16px; width: 360px; max-height: calc(100vh - 32px); background: #fff;',
-    '  border: 1px solid #E5E6EB; border-radius: 12px; box-shadow: 0 8px 28px rgba(29,33,41,.18); pointer-events: auto;',
+    '/* 左侧工作台浮窗（图片抓取 / 静态页生成，参照设计稿样式） */',
+    '.pg-workbench { position: fixed; left: 86px; top: 16px; width: 372px; max-height: calc(100vh - 32px); background: #fff;',
+    '  border: 1px solid #EEF0F4; border-radius: 22px; box-shadow: 0 18px 48px rgba(29,33,41,.18); pointer-events: auto;',
     '  display: none; flex-direction: column; overflow: hidden; z-index: 8; }',
-    '.pg-img-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;',
-    '  border-bottom: 1px solid #F2F3F5; flex: none; gap: 8px; }',
-    '.pg-img-head-actions { display: flex; align-items: center; gap: 6px; }',
-    '.pg-img-close { border: none; background: none; cursor: pointer; color: #86909C; font-size: 19px; line-height: 1;',
-    '  padding: 0 2px; }',
-    '.pg-img-close:hover { color: #1D2129; }',
-    '.pg-img-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 9px 12px 0; flex: none; }',
-    '.pg-img-tab { border: 1px solid #E5E6EB; background: #fff; color: #4E5969; border-radius: 999px; padding: 3px 9px;',
-    '  font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; line-height: 16px; }',
+    '.pg-wb-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px 12px; flex: none; }',
+    '.pg-wb-logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #4080FF, #165DFF);',
+    '  color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(22,93,255,.28); flex: none; }',
+    '.pg-wb-logo svg { width: 20px; height: 20px; display: block; }',
+    '.pg-wb-titles { flex: 1; min-width: 0; }',
+    '.pg-wb-title { font-size: 15px; font-weight: 700; color: #1D2129; line-height: 1.3; }',
+    '.pg-wb-sub { font-size: 11px; color: #86909C; margin-top: 1px; }',
+    '.pg-wb-close { width: 28px; height: 28px; border: none; background: transparent; border-radius: 8px; color: #86909C;',
+    '  font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }',
+    '.pg-wb-close:hover { background: #F2F3F5; color: #1D2129; }',
+    '.pg-wb-tabs { display: flex; gap: 8px; padding: 2px 18px 12px; flex: none; }',
+    '.pg-wb-tab { flex: 1; height: 38px; border-radius: 10px; border: 1px solid #E5E6EB; background: #F7F8FA; color: #4E5969;',
+    '  font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .16s; font-family: inherit; }',
+    '.pg-wb-tab:hover { color: #165DFF; border-color: #BFD6FF; background: #F2F7FF; }',
+    '.pg-wb-tab.active { background: linear-gradient(135deg, #4080FF, #165DFF); border-color: #165DFF; color: #fff;',
+    '  box-shadow: 0 6px 14px rgba(22,93,255,.28); }',
+    '.pg-wb-body { overflow-y: auto; padding: 2px 18px 16px; flex: 1; }',
+    '.pg-wb-sec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 8px; }',
+    '.pg-wb-sec { font-size: 12px; color: #86909C; font-weight: 500; margin: 12px 0 8px; }',
+    '.pg-wb-sec-row .pg-wb-sec { margin: 0; }',
+    '/* 静态页选项卡片 */',
+    '.pg-opt-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1.5px solid #E5E6EB; border-radius: 14px;',
+    '  background: #fff; cursor: pointer; transition: all .16s; margin-bottom: 10px; }',
+    '.pg-opt-card:hover { border-color: #BFD6FF; }',
+    '.pg-opt-card.active { border-color: #165DFF; background: #F4F8FF; box-shadow: 0 0 0 3px rgba(22,93,255,.08); }',
+    '.pg-opt-card input[type=radio] { display: none; }',
+    '.pg-radio-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #C9CDD4; margin-top: 1px; flex: none;',
+    '  position: relative; background: #fff; }',
+    '.pg-opt-card.active .pg-radio-dot { border-color: #165DFF; }',
+    '.pg-opt-card.active .pg-radio-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #165DFF; }',
+    '.pg-opt-title { display: block; font-size: 13px; font-weight: 600; color: #1D2129; line-height: 1.4; }',
+    '.pg-opt-desc { display: block; font-size: 11px; color: #86909C; margin-top: 2px; line-height: 1.5; }',
+    '/* 处理选项开关 */',
+    '.pg-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; }',
+    '.pg-toggle-label { font-size: 12.5px; color: #1D2129; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }',
+    '.pg-code-tag { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: #4E5969; background: #F2F3F5;',
+    '  padding: 1px 6px; border-radius: 4px; }',
+    '.pg-switch { position: relative; width: 38px; height: 22px; flex: none; cursor: pointer; display: inline-block; }',
+    '.pg-switch input { position: absolute; opacity: 0; width: 0; height: 0; }',
+    '.pg-switch-track { position: absolute; inset: 0; border-radius: 999px; background: #E5E6EB; transition: background .16s; }',
+    '.pg-switch-track::after { content: ""; position: absolute; width: 18px; height: 18px; top: 2px; left: 2px; border-radius: 50%;',
+    '  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .16s; }',
+    '.pg-switch input:checked + .pg-switch-track { background: #165DFF; }',
+    '.pg-switch input:checked + .pg-switch-track::after { transform: translateX(16px); }',
+    '/* 页面统计卡片 */',
+    '.pg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 12px; }',
+    '.pg-stat { background: #F7F8FA; border-radius: 12px; padding: 10px 6px; text-align: center; }',
+    '.pg-stat b { display: block; font-size: 16px; color: #165DFF; font-weight: 700; line-height: 1.25; }',
+    '.pg-stat span { font-size: 10.5px; color: #86909C; }',
+    '.pg-info-box { font-size: 11px; color: #86909C; line-height: 1.65; background: #F7F8FA; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }',
+    '.pg-info-box b { color: #4E5969; }',
+    '/* 导出进度 */',
+    '.pg-progress { margin-top: 12px; }',
+    '.pg-progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #4E5969; margin-bottom: 6px; }',
+    '.pg-progress-meta span:last-child { color: #86909C; flex: none; }',
+    '.pg-progress-bar { height: 6px; background: #E8F3FF; border-radius: 999px; overflow: hidden; }',
+    '.pg-progress-inner { height: 100%; width: 0; background: linear-gradient(90deg, #4080FF, #165DFF); border-radius: 999px; transition: width .35s ease; }',
+    '.pg-wb-primary { width: 100%; height: 44px; border: none; border-radius: 12px; background: linear-gradient(135deg, #4080FF, #165DFF);',
+    '  color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(22,93,255,.32); margin-top: 14px;',
+    '  transition: filter .16s, opacity .16s; font-family: inherit; }',
+    '.pg-wb-primary:hover { filter: brightness(1.05); }',
+    '.pg-wb-primary:disabled { opacity: .62; cursor: default; box-shadow: none; }',
+    '.pg-wb-secondary { height: 40px; border-radius: 12px; border: 1.5px solid #E5E6EB; background: #fff; color: #4E5969;',
+    '  font-weight: 600; font-size: 12.5px; cursor: pointer; font-family: inherit; transition: all .16s; }',
+    '.pg-wb-secondary:hover { border-color: #165DFF; color: #165DFF; }',
+    '.pg-wb-secondary:disabled { opacity: .45; cursor: not-allowed; }',
+    '.pg-wb-foot { display: flex; gap: 8px; margin-top: 14px; }',
+    '.pg-wb-foot .pg-wb-primary { margin-top: 0; flex: 1.5; }',
+    '.pg-wb-foot .pg-wb-secondary { flex: 1; }',
+    '.pg-wb-zip { margin-top: 10px; font-size: 11px; color: #86909C; line-height: 1.5; word-break: break-word; }',
+    '/* 图片格式页签 / 卡片 */',
+    '.pg-img-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }',
+    '.pg-img-tab { border: 1px solid #E5E6EB; background: #F7F8FA; color: #4E5969; border-radius: 999px; padding: 4px 10px;',
+    '  font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; line-height: 16px; font-family: inherit; transition: all .15s; }',
     '.pg-img-tab span { font-size: 10px; color: #86909C; }',
     '.pg-img-tab:hover { border-color: #165DFF; color: #165DFF; }',
-    '.pg-img-tab.active { background: #165DFF; border-color: #165DFF; color: #fff; font-weight: 600; }',
-    '.pg-img-tab.active span { color: rgba(255,255,255,.85); }',
-    '.pg-img-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; flex: none; }',
+    '.pg-img-tab.active { background: linear-gradient(135deg, #4080FF, #165DFF); border-color: #165DFF; color: #fff; font-weight: 600; box-shadow: 0 4px 10px rgba(22,93,255,.25); }',
+    '.pg-img-tab.active span { color: rgba(255,255,255,.86); }',
+    '.pg-img-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }',
     '.pg-img-summary { margin-left: auto; font-size: 11px; color: #86909C; white-space: nowrap; }',
-    '.pg-img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px 10px;',
-    '  overflow-y: auto; flex: 1; align-content: start; }',
-    '.pg-img-card { position: relative; border: 1px solid #E5E6EB; border-radius: 8px; overflow: hidden; background: #F7F8FA;',
+    '.pg-img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: start; }',
+    '.pg-img-card { position: relative; border: 1px solid #E5E6EB; border-radius: 12px; overflow: hidden; background: #F7F8FA;',
     '  cursor: pointer; transition: border-color .15s, box-shadow .15s; }',
     '.pg-img-card:hover { border-color: #4080FF; }',
-    '.pg-img-card.selected { border-color: #165DFF; box-shadow: 0 0 0 1.5px #165DFF; }',
-    '.pg-img-thumb { height: 84px; display: flex; align-items: center; justify-content: center; background: #fff;',
-    '  position: relative; }',
+    '.pg-img-card.selected { border-color: #165DFF; box-shadow: 0 0 0 2px rgba(22,93,255,.25); }',
+    '.pg-img-thumb { height: 84px; display: flex; align-items: center; justify-content: center; background: #fff; position: relative; }',
     '.pg-img-thumb-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }',
     '.pg-img-broken { display: none; font-size: 11px; color: #86909C; }',
-    '.pg-img-card .pg-img-check { position: absolute; top: 5px; left: 5px; width: 16px; height: 16px; border-radius: 4px;',
-    '  background: rgba(0,0,0,.35); color: #fff; font-size: 11px; display: flex; align-items: center;',
-    '  justify-content: center; line-height: 1; }',
-    '.pg-img-card.selected .pg-img-check { background: #165DFF; }',
-    '.pg-img-meta { padding: 4px 6px; background: #fff; font-size: 10px; color: #86909C; white-space: nowrap;',
-    '  overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #F2F3F5; }',
-    '.pg-img-empty { padding: 26px 12px; text-align: center; color: #86909C; font-size: 12px; }',
-    '.pg-img-foot { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #F2F3F5; flex: none; }',
-    '.pg-img-foot .pg-btn { flex: 1; border-color: #E5E6EB; text-align: center; }',
-    '.pg-img-foot .pg-btn-primary { background: #165DFF; border-color: #165DFF; color: #fff; }',
-    '.pg-img-foot .pg-btn-primary:hover { background: #4080FF; border-color: #4080FF; color: #fff; }',
-    '.pg-img-foot .pg-btn:disabled { opacity: .45; cursor: not-allowed; }',
-    '/* 静态页 / 生成 HTML 左侧浮窗 */',
-    '.pg-html-panel { position: fixed; left: 86px; top: 16px; width: 360px; max-height: calc(100vh - 32px); background: #fff;',
-    '  border: 1px solid #E5E6EB; border-radius: 12px; box-shadow: 0 8px 28px rgba(29,33,41,.18); pointer-events: auto;',
-    '  display: none; flex-direction: column; overflow: hidden; z-index: 8; }',
-    '.pg-html-body { padding: 12px; overflow-y: auto; }',
-    '.pg-html-section { margin-bottom: 12px; }',
-    '.pg-html-label { font-size: 12px; color: #86909C; font-weight: 500; margin-bottom: 6px; }',
-    '.pg-opt { display: flex; align-items: center; gap: 7px; padding: 5px 0; font-size: 12px; color: #1D2129; cursor: pointer; }',
-    '.pg-opt input { accent-color: #165DFF; margin: 0; }',
-    '.pg-html-hint { font-size: 11px; color: #86909C; line-height: 1.6; background: #F7F8FA; border-radius: 8px; padding: 8px 10px; }',
-    '.pg-html-foot { display: flex; gap: 8px; margin-top: 12px; }',
-    '.pg-html-foot .pg-btn { flex: 1; text-align: center; }',
-    '.pg-html-foot .pg-btn-primary { background: #165DFF; border-color: #165DFF; color: #fff; }',
-    '.pg-html-foot .pg-btn-primary:hover { background: #4080FF; border-color: #4080FF; color: #fff; }',
-    '.pg-html-foot .pg-btn-primary:disabled { background: #E8F3FF; border-color: #E8F3FF; color: #165DFF; cursor: default; }',
-    '.pg-html-status { margin-top: 8px; font-size: 11px; color: #4E5969; line-height: 1.5; word-break: break-word; }',
+    '.pg-img-card .pg-img-check { position: absolute; top: 6px; left: 6px; width: 18px; height: 18px; border-radius: 50%;',
+    '  background: rgba(29,33,41,.35); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; line-height: 1; }',
+    '.pg-img-card.selected .pg-img-check { background: #165DFF; box-shadow: 0 2px 6px rgba(22,93,255,.4); }',
+    '.pg-img-meta { padding: 5px 7px; background: #fff; font-size: 10px; color: #86909C; white-space: nowrap; overflow: hidden;',
+    '  text-overflow: ellipsis; border-top: 1px solid #F2F3F5; }',
+    '.pg-img-empty { padding: 26px 8px; text-align: center; color: #86909C; font-size: 12px; }',
     '/* 标记输入框 */',
     '.pg-composer-slot { position: fixed; inset: 0; pointer-events: none; z-index: 20; }',
     '.pg-composer { position: fixed; width: 284px; padding: 10px; background: #fff; border: 1px solid #E5E6EB;',
@@ -285,8 +327,9 @@
     moveDrag: null,
     boxDrag: null,
     toolbarDrag: null,
-    imagePanel: { open: false, loading: false, busy: false, images: [], selected: new Set(), tab: 'ALL' },
-    htmlPanel: { open: false, status: '' },
+    workbench: { open: false, tab: 'images' },
+    imagePanel: { loading: false, busy: false, loaded: false, images: [], selected: new Set(), tab: 'ALL' },
+    htmlPanel: { status: '', stats: null, progress: null },
     moveJustEnded: false,
     boxJustEnded: false,
     exporting: false,
@@ -460,7 +503,7 @@
           '<span class="pg-divider"></span>' +
           '<button class="pg-btn" data-action="close" data-tip="关闭编辑器" aria-label="关闭">' + ICONS.close + '</button>' +
         '</div>' +
-        '<div class="pg-panel">' +
+        '<div class="pg-panel" data-role="panel">' +
           '<div class="pg-panel-head">' +
             '<span class="pg-panel-title">拾页·标注</span>' +
             '<span class="pg-status" data-role="status">标注 0 · 修改 0</span>' +
@@ -470,8 +513,7 @@
             '<section class="pg-sec" data-role="ann-sec"></section>' +
           '</div>' +
         '</div>' +
-        '<div class="pg-img-panel" data-role="img-panel"></div>' +
-        '<div class="pg-html-panel" data-role="html-panel"></div>' +
+        '<div class="pg-workbench" data-role="workbench"></div>' +
         '<div class="pg-composer-slot"></div>' +
         '<div class="pg-toast"></div>' +
       '</div>';
@@ -486,6 +528,7 @@
     ui.pins = shadow.querySelector('.pg-pins');
     ui.toolbar = shadow.querySelector('.pg-toolbar');
     ui.status = shadow.querySelector('[data-role="status"]');
+    ui.panel = shadow.querySelector('[data-role="panel"]');
     ui.selSec = shadow.querySelector('[data-role="sel-sec"]');
     ui.annSec = shadow.querySelector('[data-role="ann-sec"]');
     ui.composerSlot = shadow.querySelector('.pg-composer-slot');
@@ -493,8 +536,7 @@
     ui.exportBtn = shadow.querySelector('[data-action="export"]');
     ui.undoBtn = shadow.querySelector('[data-action="undo"]');
     ui.imagesBtn = shadow.querySelector('[data-action="open-images"]');
-    ui.imgPanel = shadow.querySelector('[data-role="img-panel"]');
-    ui.htmlPanel = shadow.querySelector('[data-role="html-panel"]');
+    ui.workbench = shadow.querySelector('[data-role="workbench"]');
     ui.tools = Array.prototype.slice.call(shadow.querySelectorAll('.pg-tool'));
 
     shadow.addEventListener('click', onShadowClick);
@@ -519,10 +561,11 @@
       case 'reset': resetAll(); break;
       case 'export': toggleHtmlPanel(); break;
       case 'html-close':
-        state.htmlPanel.open = false;
-        state.htmlPanel.status = '';
-        renderHtmlPanel();
+      case 'img-close':
+      case 'wb-close':
+        closeWorkbench();
         break;
+      case 'wb-tab': switchWorkbenchTab(t.getAttribute('data-tab')); break;
       case 'html-export': doExport(); break;
       case 'close': closeEditor(); break;
       case 'compose-ok': confirmComposer(); break;
@@ -557,14 +600,10 @@
         break;
       }
       case 'open-images': toggleImagesPanel(); break;
-      case 'img-close':
-        state.imagePanel.open = false;
-        renderImagePanel();
-        break;
       case 'img-rescan': scanImages(); break;
       case 'img-tab':
         state.imagePanel.tab = t.getAttribute('data-tab') || 'ALL';
-        renderImagePanel();
+        renderWorkbench();
         break;
       case 'img-toggle': toggleImageCard(t); break;
       case 'img-select-all': selectImagesInTab(true); break;
@@ -622,7 +661,7 @@
     if (t && t.name === 'pg-mode') {
       state.config.options.mode = t.value === 'assets' ? 'assets' : 'inline';
       saveOptions();
-      renderHtmlPanel();
+      renderWorkbench();
       return;
     }
     if (!t || !t.dataset || !selEls().length) return;
@@ -737,44 +776,25 @@
 
   function updateImgSummary() {
     var p = state.imagePanel;
-    if (!p.open || !ui.imgPanel) return;
-    var el = ui.imgPanel.querySelector('[data-role="img-summary"]');
+    if (!state.workbench.open || state.workbench.tab !== 'images' || !ui.workbench) return;
+    var el = ui.workbench.querySelector('[data-role="img-summary"]');
     if (el) {
       el.textContent = '共 ' + p.images.length + ' 张 / 当前 ' + currentTabImages().length +
         ' / 已选 ' + p.selected.size;
     }
-    var btn = ui.imgPanel.querySelector('[data-action="img-download"]');
+    var btn = ui.workbench.querySelector('[data-action="img-download"]');
     if (btn) btn.disabled = p.selected.size === 0 || p.busy;
-    var copyBtn = ui.imgPanel.querySelector('[data-action="img-copy"]');
+    var copyBtn = ui.workbench.querySelector('[data-action="img-copy"]');
     if (copyBtn) copyBtn.disabled = p.selected.size === 0;
   }
 
-  function renderImagePanel() {
-    if (!ui.imgPanel) return;
+  function buildImagesHtml() {
     var p = state.imagePanel;
-    if (!p.open) {
-      ui.imgPanel.style.display = 'none';
-      ui.imgPanel.innerHTML = '';
-      if (ui.imagesBtn) ui.imagesBtn.classList.remove('active');
-      return;
-    }
-    ui.imgPanel.style.display = 'flex';
-    if (ui.imagesBtn) ui.imagesBtn.classList.add('active');
-
-    var head =
-      '<div class="pg-img-head">' +
-        '<span class="pg-panel-title">图片抓取</span>' +
-        '<div class="pg-img-head-actions">' +
-          '<button type="button" class="pg-mini" data-action="img-rescan">重新扫描</button>' +
-          '<button type="button" class="pg-img-close" data-action="img-close" title="关闭图片抓取">×</button>' +
-        '</div>' +
-      '</div>';
-
+    var headRow = '<div class="pg-wb-sec-row"><span class="pg-wb-sec">文件格式</span>' +
+      '<button type="button" class="pg-mini" data-action="img-rescan">重新扫描</button></div>';
     if (p.loading) {
-      ui.imgPanel.innerHTML = head + '<div class="pg-img-empty">正在扫描页面图片…</div>';
-      return;
+      return headRow + '<div class="pg-img-empty">正在扫描页面图片…</div>';
     }
-
     var images = p.images;
     var formats = formatCounts(images);
     if (p.tab !== 'ALL' && !formats.some(function (f) { return f[0] === p.tab; })) p.tab = 'ALL';
@@ -801,64 +821,213 @@
       '</div>';
     }).join('');
 
-    var html = head +
-      (images.length ? '<div class="pg-img-tabs">' + tabsHtml + '</div>' : '') +
+    return headRow +
+      (images.length ? '<div class="pg-img-tabs">' + tabsHtml + '</div>'
+        : '<div class="pg-img-empty">未找到图片</div>') +
       '<div class="pg-img-bar">' +
         '<button type="button" class="pg-mini" data-action="img-select-all">全选当前</button>' +
         '<button type="button" class="pg-mini" data-action="img-select-none">取消当前</button>' +
         '<span class="pg-img-summary" data-role="img-summary"></span>' +
       '</div>' +
-      (list.length ? '<div class="pg-img-grid">' + cardsHtml + '</div>'
-        : '<div class="pg-img-empty">' + (images.length ? '当前格式下没有图片' : '未找到图片') + '</div>') +
-      '<div class="pg-img-foot">' +
-        '<button type="button" class="pg-btn pg-btn-primary" data-action="img-download">下载选中 (ZIP)</button>' +
-        '<button type="button" class="pg-btn" data-action="img-copy">复制 URL 列表</button>' +
+      (images.length && list.length ? '<div class="pg-img-grid">' + cardsHtml + '</div>'
+        : (images.length ? '<div class="pg-img-empty">当前格式下没有图片</div>' : '')) +
+      '<div class="pg-wb-foot">' +
+        '<button type="button" class="pg-wb-primary" data-action="img-download"' +
+          (p.busy ? ' disabled' : '') + '>' + (p.busy ? '下载中…' : '下载选中图片 (ZIP)') + '</button>' +
+        '<button type="button" class="pg-wb-secondary" data-action="img-copy">复制 URL 列表</button>' +
+      '</div>' +
+      '<div class="pg-info-box"><b>本地处理：</b>图片通过扩展直接下载，不经过任何服务器；按扩展名 / MIME 自动分格式页签，下载失败的项目会在静态页中保留原始 URL。</div>';
+  }
+
+  function computePageStats() {
+    var images = 0, styles = 0, fonts = 0;
+    try {
+      if (window.__PageCapture && typeof window.__PageCapture.collectImages === 'function') {
+        var res = window.__PageCapture.collectImages();
+        images = res && res.images ? res.images.length : 0;
+      } else {
+        images = document.images.length;
+      }
+    } catch (e) { images = document.images.length; }
+    try { styles = document.styleSheets.length; } catch (e) { styles = 0; }
+    try {
+      if (document.fonts && typeof document.fonts.size === 'number') {
+        fonts = document.fonts.size;
+      } else {
+        var faces = 0;
+        for (var i = 0; i < document.styleSheets.length; i++) {
+          try {
+            var rules = document.styleSheets[i].cssRules || [];
+            for (var j = 0; j < rules.length; j++) {
+              if (rules[j].constructor && rules[j].constructor.name === 'CSSFontFaceRule') faces++;
+            }
+          } catch (e2) { /* ignore */ }
+        }
+        fonts = faces;
+      }
+    } catch (e) { fonts = 0; }
+    return { images: images, styles: styles, fonts: fonts };
+  }
+
+  function toggleRowHtml(key, labelHtml, checked) {
+    return '<div class="pg-toggle-row"><span class="pg-toggle-label">' + labelHtml + '</span>' +
+      '<label class="pg-switch"><input type="checkbox" data-html-opt="' + key + '"' + opt(checked) + '>' +
+      '<span class="pg-switch-track"></span></label></div>';
+  }
+
+  function buildHtmlHtml() {
+    var o = state.config.options;
+    var st = state.htmlPanel.stats || { images: 0, styles: 0, fonts: 0 };
+    var pr = state.htmlPanel.progress;
+    var modeInline = o.mode !== 'assets';
+    var html =
+      '<div class="pg-wb-sec">输出方式</div>' +
+      '<label class="pg-opt-card' + (modeInline ? ' active' : '') + '">' +
+        '<input type="radio" name="pg-mode" value="inline"' + (modeInline ? ' checked' : '') + '>' +
+        '<span class="pg-radio-dot"></span>' +
+        '<span><span class="pg-opt-title">单文件</span>' +
+        '<span class="pg-opt-desc">资源内联为 data URI，一个文件即可离线打开</span></span>' +
+      '</label>' +
+      '<label class="pg-opt-card' + (!modeInline ? ' active' : '') + '">' +
+        '<input type="radio" name="pg-mode" value="assets"' + (!modeInline ? ' checked' : '') + '>' +
+        '<span class="pg-radio-dot"></span>' +
+        '<span><span class="pg-opt-title">本地化资源</span>' +
+        '<span class="pg-opt-desc">输出 assets 目录，体积更小、可替换</span></span>' +
+      '</label>' +
+      '<div class="pg-wb-sec">处理选项</div>' +
+      toggleRowHtml('removeScripts', '移除 <span class="pg-code-tag">&lt;script&gt;</span> 标签', o.removeScripts !== false) +
+      toggleRowHtml('removeIframes', '移除 <span class="pg-code-tag">&lt;iframe&gt;</span> 标签', o.removeIframes !== false) +
+      toggleRowHtml('inlineJs', '下载并内联外部 JS', o.inlineJs === true) +
+      '<div class="pg-stats">' +
+        '<div class="pg-stat"><b>' + st.images + '</b><span>图片</span></div>' +
+        '<div class="pg-stat"><b>' + st.styles + '</b><span>样式表</span></div>' +
+        '<div class="pg-stat"><b>' + st.fonts + '</b><span>字体</span></div>' +
+      '</div>' +
+      '<div class="pg-info-box"><b>本地处理：</b>资源通过扩展直接下载，不经过任何服务器；下载失败的项目会保留原始 URL。导出包含 index.html（含修改与 <code>data-pg-annotation</code> 标记）+ annotations.json + ANNOTATIONS.md' +
+        (modeInline ? '。' : '，另含 assets/ 目录。') + '</div>' +
+      (pr ? '<div class="pg-progress">' +
+        '<div class="pg-progress-meta"><span data-role="export-progress-text">' + esc(pr.text || '') + '</span>' +
+        '<span data-role="export-progress-percent">' + Math.round(pr.percent || 0) + '%</span></div>' +
+        '<div class="pg-progress-bar"><div class="pg-progress-inner" style="width:' + Math.max(0, Math.min(100, pr.percent || 0)) + '%"></div></div>' +
+      '</div>' : '') +
+      '<button type="button" class="pg-wb-primary" data-action="html-export"' + (state.exporting ? ' disabled' : '') + '>' +
+        (state.exporting ? '正在生成…' : '生成静态页并下载 ZIP') + '</button>' +
+      '<div class="pg-wb-zip" data-role="html-status">' +
+        esc(state.htmlPanel.status || ('ZIP 名称：' + truncate(document.title || 'page', 40) + '-design.zip')) +
       '</div>';
-    ui.imgPanel.innerHTML = html;
-    updateImgSummary();
+    return html;
+  }
+
+  function renderWorkbench() {
+    if (!ui.workbench) return;
+    var wb = state.workbench;
+    if (!wb.open) {
+      ui.workbench.style.display = 'none';
+      ui.workbench.innerHTML = '';
+      if (ui.imagesBtn) ui.imagesBtn.classList.remove('active');
+      if (ui.exportBtn) ui.exportBtn.classList.remove('active');
+      return;
+    }
+    ui.workbench.style.display = 'flex';
+    if (ui.imagesBtn) ui.imagesBtn.classList.toggle('active', wb.tab === 'images');
+    if (ui.exportBtn) ui.exportBtn.classList.toggle('active', wb.tab === 'html');
+    var body = wb.tab === 'images' ? buildImagesHtml() : buildHtmlHtml();
+    ui.workbench.innerHTML =
+      '<div class="pg-wb-head">' +
+        '<span class="pg-wb-logo">' + ICONS.images + '</span>' +
+        '<div class="pg-wb-titles"><div class="pg-wb-title">拾页 PageGlean</div>' +
+          '<div class="pg-wb-sub">视觉灵感 · 收集中</div></div>' +
+        '<button type="button" class="pg-wb-close" data-action="wb-close" title="关闭">×</button>' +
+      '</div>' +
+      '<div class="pg-wb-tabs">' +
+        '<button type="button" class="pg-wb-tab' + (wb.tab === 'images' ? ' active' : '') +
+          '" data-action="wb-tab" data-tab="images">图片抓取</button>' +
+        '<button type="button" class="pg-wb-tab' + (wb.tab === 'html' ? ' active' : '') +
+          '" data-action="wb-tab" data-tab="html">静态页生成</button>' +
+      '</div>' +
+      '<div class="pg-wb-body">' + body + '</div>';
+    if (wb.tab === 'images') updateImgSummary();
+  }
+
+  function closeWorkbench() {
+    if (!state.workbench.open) return false;
+    state.workbench.open = false;
+    if (!state.exporting) {
+      state.htmlPanel.status = '';
+      state.htmlPanel.progress = null;
+    }
+    renderWorkbench();
+    return true;
   }
 
   function closeFlyouts() {
-    var closed = false;
-    if (state.imagePanel.open) {
-      state.imagePanel.open = false;
-      renderImagePanel();
-      closed = true;
+    return closeWorkbench();
+  }
+
+  function openWorkbench(tab, forceScan) {
+    var wb = state.workbench;
+    wb.open = true;
+    wb.tab = tab === 'html' ? 'html' : 'images';
+    if (wb.tab === 'images') {
+      if (forceScan || !state.imagePanel.loaded) scanImages();
+      else renderWorkbench();
+    } else {
+      if (!state.exporting) {
+        state.htmlPanel.status = '';
+        state.htmlPanel.progress = null;
+      }
+      state.htmlPanel.stats = computePageStats();
+      renderWorkbench();
     }
-    if (state.htmlPanel.open) {
-      state.htmlPanel.open = false;
-      state.htmlPanel.status = '';
-      renderHtmlPanel();
-      closed = true;
-    }
-    return closed;
   }
 
   function toggleImagesPanel() {
-    var p = state.imagePanel;
-    if (p.open) {
-      p.open = false;
-      renderImagePanel();
+    var wb = state.workbench;
+    if (wb.open && wb.tab === 'images') {
+      closeWorkbench();
       return;
     }
-    if (state.htmlPanel.open) {
-      state.htmlPanel.open = false;
-      state.htmlPanel.status = '';
-      renderHtmlPanel();
+    openWorkbench('images', true);
+  }
+
+  function toggleHtmlPanel() {
+    var wb = state.workbench;
+    if (wb.open && wb.tab === 'html') {
+      closeWorkbench();
+      return;
     }
-    p.open = true;
-    scanImages();
+    openWorkbench('html', false);
+  }
+
+  function switchWorkbenchTab(tab) {
+    var wb = state.workbench;
+    if (!wb.open) return;
+    tab = tab === 'html' ? 'html' : 'images';
+    if (wb.tab === tab) return;
+    wb.tab = tab;
+    if (tab === 'images') {
+      if (!state.imagePanel.loaded) scanImages();
+      else renderWorkbench();
+    } else {
+      if (!state.exporting) {
+        state.htmlPanel.status = '';
+        state.htmlPanel.progress = null;
+      }
+      state.htmlPanel.stats = computePageStats();
+      renderWorkbench();
+    }
   }
 
   function scanImages() {
     var p = state.imagePanel;
     p.loading = true;
     p.busy = false;
-    renderImagePanel();
+    p.loaded = false;
+    renderWorkbench();
     setTimeout(function () {
       try {
         if (!window.__PageCapture || typeof window.__PageCapture.collectImages !== 'function') {
-          throw new Error('采集器未就绪，请从扩展弹窗重新启动编辑器');
+          throw new Error('采集器未就绪，请从左下角扩展图标重新启动编辑器');
         }
         var res = window.__PageCapture.collectImages();
         p.images = (res && res.images) || [];
@@ -870,7 +1039,8 @@
         toast('图片扫描失败：' + ((e && e.message) || e), 3200);
       }
       p.loading = false;
-      renderImagePanel();
+      p.loaded = true;
+      renderWorkbench();
       if (p.images.length) toast('已扫描到 ' + p.images.length + ' 张图片，按格式分类显示');
     }, 20);
   }
@@ -895,7 +1065,7 @@
       if (select) p.selected.add(img.url);
       else p.selected.delete(img.url);
     });
-    renderImagePanel();
+    renderWorkbench();
   }
 
   async function downloadSelectedImages() {
@@ -904,9 +1074,7 @@
     var chosen = p.images.filter(function (img) { return p.selected.has(img.url); });
     if (!chosen.length) { toast('请先选择要下载的图片'); return; }
     p.busy = true;
-    updateImgSummary();
-    var btn = ui.imgPanel && ui.imgPanel.querySelector('[data-action="img-download"]');
-    if (btn) { btn.disabled = true; btn.textContent = '下载中…'; }
+    renderWorkbench();
     toast('正在打包下载 ' + chosen.length + ' 张图片…', 4000);
     try {
       var res = await sendMsg({
@@ -928,11 +1096,7 @@
       toast('下载失败：' + ((e && e.message) || e), 4000);
     } finally {
       p.busy = false;
-      if (ui.imgPanel) {
-        var btnNow = ui.imgPanel.querySelector('[data-action="img-download"]');
-        if (btnNow) btnNow.textContent = '下载选中 (ZIP)';
-        updateImgSummary();
-      }
+      if (state.workbench.open) renderWorkbench();
     }
   }
 
@@ -965,72 +1129,16 @@
     }
   }
 
-  // ==================== 静态页 / 生成 HTML 左侧浮窗 ====================
-
   function opt(checked) {
     return checked ? ' checked' : '';
   }
 
-  function renderHtmlPanel() {
-    if (!ui.htmlPanel) return;
-    var open = state.htmlPanel.open;
-    if (!open) {
-      ui.htmlPanel.style.display = 'none';
-      ui.htmlPanel.innerHTML = '';
-      if (ui.exportBtn) ui.exportBtn.classList.remove('active');
-      return;
-    }
-    ui.htmlPanel.style.display = 'flex';
-    if (ui.exportBtn) ui.exportBtn.classList.add('active');
-    var o = state.config.options;
-    var html =
-      '<div class="pg-img-head">' +
-        '<span class="pg-panel-title">静态页 / 生成 HTML</span>' +
-        '<div class="pg-img-head-actions">' +
-          '<button type="button" class="pg-img-close" data-action="html-close" title="关闭静态页面板">×</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="pg-html-body">' +
-        '<div class="pg-html-section">' +
-          '<div class="pg-html-label">输出方式</div>' +
-          '<label class="pg-opt"><input type="radio" name="pg-mode" value="inline"' + opt(o.mode !== 'assets') + '><span>单文件（资源内联 data URI）</span></label>' +
-          '<label class="pg-opt"><input type="radio" name="pg-mode" value="assets"' + opt(o.mode === 'assets') + '><span>本地化资源（assets 目录）</span></label>' +
-        '</div>' +
-        '<div class="pg-html-section">' +
-          '<div class="pg-html-label">处理选项</div>' +
-          '<label class="pg-opt"><input type="checkbox" data-html-opt="removeScripts"' + opt(o.removeScripts !== false) + '><span>移除 &lt;script&gt; 标签</span></label>' +
-          '<label class="pg-opt"><input type="checkbox" data-html-opt="removeIframes"' + opt(o.removeIframes !== false) + '><span>移除 &lt;iframe&gt; 标签</span></label>' +
-          '<label class="pg-opt"><input type="checkbox" data-html-opt="inlineJs"' + opt(o.inlineJs === true) + '><span>下载并内联外部 JS</span></label>' +
-        '</div>' +
-        '<div class="pg-html-hint">导出 <b>index.html</b>（包含当前所有可视化修改与 <code>data-pg-annotation</code> 标记）以及给 AI 参考用的 <b>annotations.json</b>、<b>ANNOTATIONS.md</b>；选择「本地化资源」时另含 assets/ 目录。</div>' +
-        '<div class="pg-html-foot">' +
-          '<button type="button" class="pg-btn pg-btn-primary" data-action="html-export"' + (state.exporting ? ' disabled' : '') + '>' +
-            (state.exporting ? '正在生成 HTML…' : '生成 HTML 并下载 ZIP') + '</button>' +
-        '</div>' +
-        '<div class="pg-html-status" data-role="html-status">' +
-          esc(state.htmlPanel.status || ('ZIP 名称：' + truncate(document.title || 'page', 40) + '-design.zip')) +
-        '</div>' +
-      '</div>';
-    ui.htmlPanel.innerHTML = html;
-  }
-
-  function toggleHtmlPanel() {
-    var willOpen = !state.htmlPanel.open;
-    if (willOpen && state.imagePanel.open) {
-      state.imagePanel.open = false;
-      renderImagePanel();
-    }
-    state.htmlPanel.open = willOpen;
-    state.htmlPanel.status = '';
-    renderHtmlPanel();
-  }
-
   function syncOptionsFromPanel() {
-    if (!ui.htmlPanel || !state.htmlPanel.open) return;
-    var modeInput = ui.htmlPanel.querySelector('input[name="pg-mode"]:checked');
+    if (!ui.workbench || !state.workbench.open || state.workbench.tab !== 'html') return;
+    var modeInput = ui.workbench.querySelector('input[name="pg-mode"]:checked');
     if (modeInput) state.config.options.mode = modeInput.value === 'assets' ? 'assets' : 'inline';
     ['removeScripts', 'removeIframes', 'inlineJs'].forEach(function (key) {
-      var cb = ui.htmlPanel.querySelector('[data-html-opt="' + key + '"]');
+      var cb = ui.workbench.querySelector('[data-html-opt="' + key + '"]');
       if (cb) state.config.options[key] = !!cb.checked;
     });
     saveOptions();
@@ -1045,7 +1153,7 @@
         if (typeof stored.removeScripts === 'boolean') state.config.options.removeScripts = stored.removeScripts;
         if (typeof stored.removeIframes === 'boolean') state.config.options.removeIframes = stored.removeIframes;
         if (typeof stored.inlineJs === 'boolean') state.config.options.inlineJs = stored.inlineJs;
-        if (state.htmlPanel.open) renderHtmlPanel();
+        if (state.workbench.open && state.workbench.tab === 'html') renderWorkbench();
       });
     } catch (e) { /* ignore */ }
   }
@@ -1293,13 +1401,10 @@
       state.selected = sel[0] || null;
     }
     var el = sel[0] || null;
+    if (ui.panel) ui.panel.classList.toggle('show', sel.length > 0);
     if (!el) {
       state.selected = null;
-      ui.selSec.innerHTML =
-        '<div class="pg-sec-title">已选元素</div>' +
-        '<div class="pg-empty">点击页面任意元素，右侧就会显示可视化编辑按钮（颜色、字号、间距、边框…都不用写 CSS）。<br>' +
-        '框选多个：按 <b>B</b> 或点工具条框选图标，拖拽画框选中多个元素；选择工具下 <b>Shift+拖拽</b> 也能框选，<b>Shift+点击</b> 可加选 / 取消单个元素。<br>' +
-        '「标注」点击元素填写标记名称与给 AI 的提示词；「移动」拖拽元素（transform 定位，不影响原布局）。</div>';
+      ui.selSec.innerHTML = '';
       return;
     }
     var multi = sel.length > 1;
@@ -1403,23 +1508,25 @@
 
   function renderAnnotationsSection() {
     if (!ui.annSec) return;
+    if (!state.annotations.length) {
+      ui.annSec.style.display = 'none';
+      ui.annSec.innerHTML = '';
+      return;
+    }
+    ui.annSec.style.display = '';
     var html = '<div class="pg-sec-title">标记列表' +
       '<span class="pg-count">标记 ' + state.annotations.length + ' · 修改 ' + state.changes.length + '</span></div>';
-    if (!state.annotations.length) {
-      html += '<div class="pg-empty">还没有标记。点「标注」或按 <b>A</b>，再点击页面元素，填写<b>标记名称</b>（如「主按钮」）与<b>给 AI 的提示词</b>，页面就会留下标签气泡，导出时一并带给 AI。</div>';
-    } else {
-      state.annotations.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (a) {
-        html += '<div class="pg-ann-item" data-action="focus-ann" data-id="' + a.id + '">' +
-          '<span class="pg-ann-badge">' + a.id + '</span>' +
-          '<div class="pg-ann-body">' +
-            '<div class="pg-ann-name">' + esc(a.name || ('标注 #' + a.id)) + '</div>' +
-            (a.prompt ? '<div class="pg-ann-note">' + esc(a.prompt) + '</div>' : '') +
-            '<div class="pg-ann-sel" title="' + esc(a.selector) + '">' + esc(a.selector) + '</div>' +
-          '</div>' +
-          '<button class="pg-ann-del" data-action="del-ann" data-id="' + a.id + '" title="删除标记">×</button>' +
-        '</div>';
-      });
-    }
+    state.annotations.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (a) {
+      html += '<div class="pg-ann-item" data-action="focus-ann" data-id="' + a.id + '">' +
+        '<span class="pg-ann-badge">' + a.id + '</span>' +
+        '<div class="pg-ann-body">' +
+          '<div class="pg-ann-name">' + esc(a.name || ('标注 #' + a.id)) + '</div>' +
+          (a.prompt ? '<div class="pg-ann-note">' + esc(a.prompt) + '</div>' : '') +
+          '<div class="pg-ann-sel" title="' + esc(a.selector) + '">' + esc(a.selector) + '</div>' +
+        '</div>' +
+        '<button class="pg-ann-del" data-action="del-ann" data-id="' + a.id + '" title="删除标记">×</button>' +
+      '</div>';
+    });
     ui.annSec.innerHTML = html;
   }
 
@@ -2339,23 +2446,30 @@
       return;
     }
     if (!window.__PageCapture || typeof window.__PageCapture.snapshot !== 'function') {
-      toast('采集器未就绪，请从扩展弹窗重新启动编辑器');
+      toast('采集器未就绪，请重新点击扩展图标启动编辑器');
       return;
     }
     syncOptionsFromPanel();
     state.exporting = true;
     updateToolbar();
-    renderHtmlPanel();
-    var setStatus = function (text) {
-      state.htmlPanel.status = text;
-      var el = ui.htmlPanel && ui.htmlPanel.querySelector('[data-role="html-status"]');
-      if (el) el.textContent = text;
-    };
-    var baseStatus = function () {
-      return 'ZIP 名称：' + truncate(document.title || 'page', 40) + '-design.zip';
-    };
-    setStatus(baseStatus() + ' · 正在采集页面并下载资源，请稍候…');
-    toast('正在生成 HTML 并下载资源，完成后会下载 ZIP，请稍候…', 6000);
+    state.htmlPanel.status = '';
+    state.htmlPanel.progress = { active: true, percent: 6, text: '采集页面 DOM…' };
+    renderWorkbench();
+    var progTimer = setInterval(function () {
+      var pr = state.htmlPanel.progress;
+      if (!pr || !pr.active) return;
+      if (pr.percent < 92) {
+        pr.percent = Math.min(92, Math.round(pr.percent + 4 + Math.random() * 5));
+        pr.text = pr.percent < 22 ? '内联样式表…' : (pr.percent < 86 ? '下载资源并内联…' : '打包 ZIP…');
+        var txtEl = ui.workbench && ui.workbench.querySelector('[data-role="export-progress-text"]');
+        var pctEl = ui.workbench && ui.workbench.querySelector('[data-role="export-progress-percent"]');
+        var barEl = ui.workbench && ui.workbench.querySelector('.pg-progress-inner');
+        if (txtEl) txtEl.textContent = pr.text;
+        if (pctEl) pctEl.textContent = pr.percent + '%';
+        if (barEl) barEl.style.width = pr.percent + '%';
+      }
+    }, 380);
+    toast('正在生成静态页并下载资源，完成后会下载 ZIP，请稍候…', 6000);
     try {
       var snap = window.__PageCapture.snapshot();
       var annotations = serializeAnnotations();
@@ -2387,20 +2501,24 @@
       var res = await sendMsg({ target: 'background', type: 'captureStatic', payload: payload });
       if (res && res.ok && res.data && res.data.ok) {
         var mb = (res.data.size / 1024 / 1024).toFixed(2);
-        setStatus(baseStatus() + ' · 已生成：' + res.data.fileCount + ' 个文件，' + mb + ' MB（已开始下载）');
+        state.htmlPanel.progress = { active: false, percent: 100, text: '完成：' + res.data.fileCount + ' 个文件，' + mb + ' MB' };
+        state.htmlPanel.status = '已生成 ' + res.data.fileCount + ' 个文件（' + mb + ' MB），ZIP 已开始下载';
         toast('导出完成：' + res.data.fileCount + ' 个文件，' + mb + ' MB，请查看浏览器下载', 4200);
       } else {
         var err = (res && res.error) || (res && res.data && res.data.error) || '未知错误';
-        setStatus(baseStatus() + ' · 导出失败：' + err);
+        state.htmlPanel.progress = null;
+        state.htmlPanel.status = '导出失败：' + err;
         toast('导出失败：' + err, 4500);
       }
     } catch (e) {
-      setStatus(baseStatus() + ' · 导出失败：' + ((e && e.message) || e));
+      state.htmlPanel.progress = null;
+      state.htmlPanel.status = '导出失败：' + ((e && e.message) || e);
       toast('导出失败：' + ((e && e.message) || e), 4500);
     } finally {
+      clearInterval(progTimer);
       state.exporting = false;
       updateToolbar();
-      renderHtmlPanel();
+      if (state.workbench.open) renderWorkbench();
     }
   }
 
@@ -2604,7 +2722,7 @@
     state.active = true;
     host.style.display = 'block';
     renderPanel();
-    if (state.htmlPanel.open) renderHtmlPanel();
+    if (state.workbench.open) renderWorkbench();
     refreshOverlays();
     if (!state.editingText) {
       toast('编辑器已开启：点元素选择 / 改样式，双击或 T 改文字，A 标记，M 拖拽移动，左侧图片图标抓图，下载图标生成 HTML', 4200);
@@ -2618,15 +2736,7 @@
     state.boxDrag = null;
     if (ui.marquee) ui.marquee.style.display = 'none';
     state.moveDrag = null;
-    if (state.imagePanel.open) {
-      state.imagePanel.open = false;
-      renderImagePanel();
-    }
-    if (state.htmlPanel.open) {
-      state.htmlPanel.open = false;
-      state.htmlPanel.status = '';
-      renderHtmlPanel();
-    }
+    closeWorkbench();
     if (state.tool !== 'select') { state.tool = 'select'; }
     state.active = false;
     state.hover = null;

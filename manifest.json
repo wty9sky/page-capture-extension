@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "拾页 PageGlean",
   "short_name": "拾页",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "把网页的图片和样式收进一个文件夹：在页面内直接修改样式、添加标记，左侧浮窗抓取图片（按格式分类）并生成可离线打开的静态 HTML，导出可供 AI 参考的设计交付包。",
   "minimum_chrome_version": "109",
   "permissions": [
